@@ -1,0 +1,382 @@
+-- This script is designed to be run in a client-side Roblox executor.
+-- It will create a cute, "kawaii" themed user interface for spawning items.
+
+-- Core Spawner Library (DO NOT MODIFY THIS SECTION)
+local Spawner = {}
+local item_data = {
+    Pets = {"FluffyBunny", "SparkleCat", "DreamyUnicorn", "GlimmerDragon"},
+    Seeds = {"RainbowSeed", "StarfruitSeed", "MoonpetalSeed", "CloudberrySeed"},
+    Eggs = {"MysteryEgg", "GoldenEgg", "DiamondEgg", "CosmicEgg"}
+}
+
+function Spawner.SpawnPet(name, amount, kg, age)
+    print(string.format("Spawning %d x %s (%.1f KG, %d Age) as Pet", amount, name, kg, age))
+    -- Placeholder for actual game interaction
+    -- In a real exploit, this would interact with remote events or memory.
+end
+
+function Spawner.SpawnSeed(name, amount)
+    print(string.format("Spawning %d x %s as Seed", amount, name))
+    -- Placeholder for actual game interaction
+end
+
+function Spawner.SpawnEgg(name, amount)
+    print(string.format("Spawning %d x %s as Egg", amount, name))
+    -- Placeholder for actual game interaction
+end
+
+local function handleDupeItem()
+    print("Executing Dupe Item Logic!")
+    -- Placeholder for actual game interaction
+end
+
+-- UI Building Logic (YOUR CODE GOES HERE)
+local function BuildYourInterface()
+    local Players = game:GetService("Players")
+    local LocalPlayer = Players.LocalPlayer
+    local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+    -- Main UI Frame
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Name = "KawaiiSpawnerUI"
+    MainFrame.Size = UDim2.new(0, 400, 0, 500)
+    MainFrame.Position = UDim2.new(0.5, -200, 0.5, -250)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(255, 220, 230) -- Soft Pink
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Draggable = true -- Make the frame draggable
+    MainFrame.Parent = PlayerGui
+
+    -- Add rounded corners to the main frame
+    local MainFrameCorner = Instance.new("UICorner")
+    MainFrameCorner.CornerRadius = UDim.new(0, 15)
+    MainFrameCorner.Parent = MainFrame
+
+    -- UIListLayout for main sections
+    local MainLayout = Instance.new("UIListLayout")
+    MainLayout.FillDirection = Enum.FillDirection.Horizontal
+    MainLayout.Padding = UDim.new(0, 5)
+    MainLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    MainLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    MainLayout.Parent = MainFrame
+
+    -- Left Panel for Navigation (Tabs)
+    local NavPanel = Instance.new("Frame")
+    NavPanel.Name = "NavPanel"
+    NavPanel.Size = UDim2.new(0, 100, 1, 0)
+    NavPanel.BackgroundColor3 = Color3.fromRGB(255, 240, 245) -- Lighter Pink/Blush
+    NavPanel.BorderSizePixel = 0
+    NavPanel.Parent = MainFrame
+
+    local NavLayout = Instance.new("UIListLayout")
+    NavLayout.FillDirection = Enum.FillDirection.Vertical
+    NavLayout.Padding = UDim.new(0, 5)
+    NavLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    NavLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    NavLayout.Parent = NavPanel
+
+    local NavCorner = Instance.new("UICorner")
+    NavCorner.CornerRadius = UDim.new(0, 10)
+    NavCorner.Parent = NavPanel
+
+    -- Right Panel for Content
+    local ContentPanel = Instance.new("Frame")
+    ContentPanel.Name = "ContentPanel"
+    ContentPanel.Size = UDim2.new(1, -110, 1, 0) -- Adjust size to fit next to nav panel
+    ContentPanel.BackgroundColor3 = Color3.fromRGB(255, 240, 245) -- Lighter Pink/Blush
+    ContentPanel.BorderSizePixel = 0
+    ContentPanel.Parent = MainFrame
+
+    local ContentLayout = Instance.new("UIListLayout")
+    ContentLayout.FillDirection = Enum.FillDirection.Vertical
+    ContentLayout.Padding = UDim.new(0, 5)
+    ContentLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    ContentLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    ContentLayout.Parent = ContentPanel
+
+    local ContentCorner = Instance.new("UICorner")
+    ContentCorner.CornerRadius = UDim.new(0, 10)
+    ContentCorner.Parent = ContentPanel
+
+    local current_tab_frame = nil
+    local selected_item_name = nil
+    local selected_item_button = nil
+
+    local function clearContentPanel()
+        for _, child in ipairs(ContentPanel:GetChildren()) do
+            if child:IsA("Frame") and child.Name ~= "UIListLayout" and child.Name ~= "UICorner" then
+                child:Destroy()
+            end
+        end
+        selected_item_name = nil
+        if selected_item_button then
+            selected_item_button.BackgroundColor3 = Color3.fromRGB(200, 255, 200) -- Reset to mint green
+            selected_item_button = nil
+        end
+    end
+
+    local function createTabButton(name, itemType)
+        local button = Instance.new("TextButton")
+        button.Name = name .. "TabButton"
+        button.Size = UDim2.new(0, 90, 0, 40)
+        button.Text = name
+        button.Font = Enum.Font.FredokaOne -- Playful font
+        button.TextSize = 18
+        button.TextColor3 = Color3.fromRGB(80, 80, 80) -- Soft Grey
+        button.BackgroundColor3 = Color3.fromRGB(200, 200, 255) -- Light Blue
+        button.Parent = NavPanel
+
+        local buttonCorner = Instance.new("UICorner")
+        buttonCorner.CornerRadius = UDim.new(0, 10)
+        buttonCorner.Parent = button
+
+        button.MouseButton1Click:Connect(function()
+            clearContentPanel()
+            if current_tab_frame then
+                current_tab_frame:Destroy()
+            end
+
+            local tabFrame = Instance.new("Frame")
+            tabFrame.Name = itemType .. "TabContent"
+            tabFrame.Size = UDim2.new(1, -10, 1, -10) -- Slightly smaller to fit padding
+            tabFrame.Position = UDim2.new(0.5, -tabFrame.Size.X.Offset/2, 0.5, -tabFrame.Size.Y.Offset/2)
+            tabFrame.BackgroundColor3 = Color3.fromRGB(255, 240, 245) -- Lighter Pink/Blush
+            tabFrame.BorderSizePixel = 0
+            tabFrame.Parent = ContentPanel
+
+            local tabFrameCorner = Instance.new("UICorner")
+            tabFrameCorner.CornerRadius = UDim.new(0, 10)
+            tabFrameCorner.Parent = tabFrame
+
+            local tabLayout = Instance.new("UIListLayout")
+            tabLayout.FillDirection = Enum.FillDirection.Vertical
+            tabLayout.Padding = UDim.new(0, 5)
+            tabLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+            tabLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+            tabLayout.Parent = tabFrame
+
+            -- Item List Scrolling Frame
+            local ItemListScroll = Instance.new("ScrollingFrame")
+            ItemListScroll.Name = "ItemList"
+            ItemListScroll.Size = UDim2.new(1, -20, 0.6, 0) -- Takes 60% of height
+            ItemListScroll.CanvasSize = UDim2.new(0, 0, 0, 0) -- Will be updated by UIListLayout
+            ItemListScroll.BackgroundColor3 = Color3.fromRGB(255, 255, 255) -- White
+            ItemListScroll.BorderSizePixel = 0
+            ItemListScroll.ScrollBarThickness = 6
+            ItemListScroll.Parent = tabFrame
+
+            local ItemListCorner = Instance.new("UICorner")
+            ItemListCorner.CornerRadius = UDim.new(0, 8)
+            ItemListCorner.Parent = ItemListScroll
+
+            local ItemListLayout = Instance.new("UIListLayout")
+            ItemListLayout.FillDirection = Enum.FillDirection.Vertical
+            ItemListLayout.Padding = UDim.new(0, 3)
+            ItemListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+            ItemListLayout.Parent = ItemListScroll
+
+            -- Populate item list
+            local items = item_data[itemType]
+            if items then
+                for _, item_name in ipairs(items) do
+                    local itemButton = Instance.new("TextButton")
+                    itemButton.Name = item_name .. "Button"
+                    itemButton.Size = UDim2.new(1, -10, 0, 30)
+                    itemButton.Text = item_name
+                    itemButton.Font = Enum.Font.SourceSansBold -- Readable font for items
+                    itemButton.TextSize = 16
+                    itemButton.TextColor3 = Color3.fromRGB(80, 80, 80)
+                    itemButton.BackgroundColor3 = Color3.fromRGB(200, 255, 200) -- Mint Green
+                    itemButton.Parent = ItemListScroll
+
+                    local itemButtonCorner = Instance.new("UICorner")
+                    itemButtonCorner.CornerRadius = UDim.new(0, 5)
+                    itemButtonCorner.Parent = itemButton
+
+                    itemButton.MouseButton1Click:Connect(function()
+                        if selected_item_button then
+                            selected_item_button.BackgroundColor3 = Color3.fromRGB(200, 255, 200) -- Reset previous
+                        end
+                        selected_item_name = item_name
+                        selected_item_button = itemButton
+                        itemButton.BackgroundColor3 = Color3.fromRGB(255, 180, 200) -- Rose Pink (Selected)
+                    end)
+                end
+                ItemListScroll.CanvasSize = UDim2.new(0, 0, 0, ItemListLayout.AbsoluteContentSize.Y)
+            end
+
+            -- Input Fields Frame
+            local InputFrame = Instance.new("Frame")
+            InputFrame.Name = "InputFrame"
+            InputFrame.Size = UDim2.new(1, -20, 0.2, 0) -- Takes 20% of height
+            InputFrame.BackgroundColor3 = Color3.fromRGB(255, 255, 200) -- Pale Yellow
+            InputFrame.BorderSizePixel = 0
+            InputFrame.Parent = tabFrame
+
+            local InputFrameCorner = Instance.new("UICorner")
+            InputFrameCorner.CornerRadius = UDim.new(0, 8)
+            InputFrameCorner.Parent = InputFrame
+
+            local InputLayout = Instance.new("UIListLayout")
+            InputLayout.FillDirection = Enum.FillDirection.Vertical
+            InputLayout.Padding = UDim.new(0, 5)
+            InputLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+            InputLayout.Parent = InputFrame
+
+            local amountTextBox = Instance.new("TextBox")
+            amountTextBox.Name = "AmountTextBox"
+            amountTextBox.Size = UDim2.new(1, -10, 0, 25)
+            amountTextBox.PlaceholderText = "Amount (e.g., 1)"
+            amountTextBox.Text = "1"
+            amountTextBox.Font = Enum.Font.SourceSans
+            amountTextBox.TextSize = 14
+            amountTextBox.TextColor3 = Color3.fromRGB(80, 80, 80)
+            amountTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            amountTextBox.Parent = InputFrame
+
+            local amountTextBoxCorner = Instance.new("UICorner")
+            amountTextBoxCorner.CornerRadius = UDim.new(0, 5)
+            amountTextBoxCorner.Parent = amountTextBox
+
+            local kgTextBox, ageTextBox
+            if itemType == "Pets" then
+                kgTextBox = Instance.new("TextBox")
+                kgTextBox.Name = "KGTextBox"
+                kgTextBox.Size = UDim2.new(1, -10, 0, 25)
+                kgTextBox.PlaceholderText = "KG (e.g., 1.0)"
+                kgTextBox.Text = "1.0"
+                kgTextBox.Font = Enum.Font.SourceSans
+                kgTextBox.TextSize = 14
+                kgTextBox.TextColor3 = Color3.fromRGB(80, 80, 80)
+                kgTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                kgTextBox.Parent = InputFrame
+
+                local kgTextBoxCorner = Instance.new("UICorner")
+                kgTextBoxCorner.CornerRadius = UDim.new(0, 5)
+                kgTextBoxCorner.Parent = kgTextBox
+
+                ageTextBox = Instance.new("TextBox")
+                ageTextBox.Name = "AgeTextBox"
+                ageTextBox.Size = UDim2.new(1, -10, 0, 25)
+                ageTextBox.PlaceholderText = "Age (e.g., 1)"
+                ageTextBox.Text = "1"
+                ageTextBox.Font = Enum.Font.SourceSans
+                ageTextBox.TextSize = 14
+                ageTextBox.TextColor3 = Color3.fromRGB(80, 80, 80)
+                ageTextBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+                ageTextBox.Parent = InputFrame
+
+                local ageTextBoxCorner = Instance.new("UICorner")
+                ageTextBoxCorner.CornerRadius = UDim.new(0, 5)
+                ageTextBoxCorner.Parent = ageTextBox
+            end
+
+            -- Spawn Button
+            local SpawnButton = Instance.new("TextButton")
+            SpawnButton.Name = "SpawnButton"
+            SpawnButton.Size = UDim2.new(1, -20, 0.15, 0) -- Takes 15% of height
+            SpawnButton.Text = "✨ Spawn! ✨"
+            SpawnButton.Font = Enum.Font.FredokaOne
+            SpawnButton.TextSize = 20
+            SpawnButton.TextColor3 = Color3.fromRGB(255, 255, 255) -- White text
+            SpawnButton.BackgroundColor3 = Color3.fromRGB(255, 100, 150) -- Bright Pink
+            SpawnButton.Parent = tabFrame
+
+            local SpawnButtonCorner = Instance.new("UICorner")
+            SpawnButtonCorner.CornerRadius = UDim.new(0, 10)
+            SpawnButtonCorner.Parent = SpawnButton
+
+            SpawnButton.MouseButton1Click:Connect(function()
+                if not selected_item_name then
+                    warn("No item selected!")
+                    return
+                end
+
+                local amount = tonumber(amountTextBox.Text) or 1
+                if amount < 1 then amount = 1 end
+
+                if itemType == "Pets" then
+                    local kg = tonumber(kgTextBox.Text) or 1.0
+                    local age = tonumber(ageTextBox.Text) or 1
+                    Spawner.SpawnPet(selected_item_name, amount, kg, age)
+                elseif itemType == "Seeds" then
+                    Spawner.SpawnSeed(selected_item_name, amount)
+                elseif itemType == "Eggs" then
+                    Spawner.SpawnEgg(selected_item_name, amount)
+                end
+            end)
+
+            current_tab_frame = tabFrame
+        end)
+        return button
+    end
+
+    -- Create Tab Buttons
+    local petTabButton = createTabButton("Pets", "Pets")
+    local seedTabButton = createTabButton("Seeds", "Seeds")
+    local eggTabButton = createTabButton("Eggs", "Eggs")
+
+    -- Utilities Tab Button
+    local UtilityButton = Instance.new("TextButton")
+    UtilityButton.Name = "UtilityTabButton"
+    UtilityButton.Size = UDim2.new(0, 90, 0, 40)
+    UtilityButton.Text = "🛠️ Utilities"
+    UtilityButton.Font = Enum.Font.FredokaOne
+    UtilityButton.TextSize = 18
+    UtilityButton.TextColor3 = Color3.fromRGB(80, 80, 80)
+    UtilityButton.BackgroundColor3 = Color3.fromRGB(200, 200, 255) -- Light Blue
+    UtilityButton.Parent = NavPanel
+
+    local UtilityButtonCorner = Instance.new("UICorner")
+    UtilityButtonCorner.CornerRadius = UDim.new(0, 10)
+    UtilityButtonCorner.Parent = UtilityButton
+
+    UtilityButton.MouseButton1Click:Connect(function()
+        clearContentPanel()
+        if current_tab_frame then
+            current_tab_frame:Destroy()
+        end
+
+        local utilityFrame = Instance.new("Frame")
+        utilityFrame.Name = "UtilityTabContent"
+        utilityFrame.Size = UDim2.new(1, -10, 1, -10)
+        utilityFrame.Position = UDim2.new(0.5, -utilityFrame.Size.X.Offset/2, 0.5, -utilityFrame.Size.Y.Offset/2)
+        utilityFrame.BackgroundColor3 = Color3.fromRGB(255, 240, 245)
+        utilityFrame.BorderSizePixel = 0
+        utilityFrame.Parent = ContentPanel
+
+        local utilityFrameCorner = Instance.new("UICorner")
+        utilityFrameCorner.CornerRadius = UDim.new(0, 10)
+        utilityFrameCorner.Parent = utilityFrame
+
+        local utilityLayout = Instance.new("UIListLayout")
+        utilityLayout.FillDirection = Enum.FillDirection.Vertical
+        utilityLayout.Padding = UDim.new(0, 10)
+        utilityLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+        utilityLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        utilityLayout.Parent = utilityFrame
+
+        local dupeButton = Instance.new("TextButton")
+        dupeButton.Name = "DupeItemButton"
+        dupeButton.Size = UDim2.new(0.8, 0, 0, 50)
+        dupeButton.Text = "💖 Dupe Item! 💖"
+        dupeButton.Font = Enum.Font.FredokaOne
+        dupeButton.TextSize = 22
+        dupeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        dupeButton.BackgroundColor3 = Color3.fromRGB(255, 100, 150)
+        dupeButton.Parent = utilityFrame
+
+        local dupeButtonCorner = Instance.new("UICorner")
+        dupeButtonCorner.CornerRadius = UDim.new(0, 12)
+        dupeButtonCorner.Parent = dupeButton
+
+        dupeButton.MouseButton1Click:Connect(handleDupeItem)
+
+        current_tab_frame = utilityFrame
+    end)
+
+    -- Set initial tab to Pets
+    petTabButton:Click()
+end
+
+-- Call the function to build the UI
+BuildYourInterface()
